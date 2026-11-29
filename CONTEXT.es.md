@@ -6,11 +6,11 @@
 
 ### Propósito
 
-TrackFlow es una empresa ficticia de logística transfronteriza y gestión de almacenes, con operaciones descritas entre Los Ángeles (Estados Unidos) y Zaragoza (España). Este repositorio contiene actualmente dos demostraciones frontend: un sitio corporativo público para presentar los servicios y simular algunas interacciones, y un backoffice inicial con información operativa de ejemplo.
+TrackFlow es una empresa ficticia de logística transfronteriza y gestión de almacenes, con operaciones descritas entre Los Ángeles (Estados Unidos) y Zaragoza (España). Este repositorio contiene dos demostraciones frontend (un sitio corporativo público y un backoffice inicial) y un paquete TypeScript en [`src/`](./src/README.es.md) con modelos y funciones puras de dominio.
 
 ### Estado actual
 
-El proyecto está en una fase de **prototipo frontend estático/educativo**, no en producción. Las dos interfaces se sirven como archivos HTML y no tienen servicios backend, APIs, base de datos, autenticación ni persistencia conectados. Las interacciones de tracking, acceso/registro y contacto son demostraciones locales; los indicadores del backoffice son datos de ejemplo.
+El proyecto está en una fase de **prototipo educativo**, no en producción. Las dos interfaces se sirven como archivos HTML y no tienen servicios backend, APIs, base de datos, autenticación ni persistencia conectados. Las interacciones de tracking, acceso/registro y contacto son demostraciones locales; los indicadores de `uis/backoffice/index.html` son datos de ejemplo. `src/` sí tiene modelos, utilidades y pruebas Vitest; la página [`uis/backoffice/test-utils.html`](./uis/backoffice/README.es.md) los ejecuta en el navegador con datos de prueba, sin persistirlos.
 
 El briefing describe necesidades empresariales y posibles retos, pero no significa que esas soluciones se hayan implementado. Los directorios de servicios, datos y agentes son en su mayoría esqueletos documentales o plantillas.
 
@@ -28,7 +28,7 @@ El briefing describe necesidades empresariales y posibles retos, pero no signifi
 - Tailwind CSS se carga desde `https://cdn.tailwindcss.com`; las interfaces requieren conexión a internet para recibir esos estilos.
 - El backoffice carga `DM Sans` y `Space Grotesk` desde Google Fonts. Hay imágenes remotas en la web.
 - Las páginas se pueden servir con Python 3, sin instalar dependencias del proyecto.
-- No se ha detectado configuración de React, Vue, Next.js, TypeScript, Vite ni otro framework o proceso de build para las interfaces actuales.
+- Las páginas HTML no usan React, Vue, Next.js ni Vite. TypeScript y Vitest están configurados solo en `src/` (ver [`src/README.es.md`](./src/README.es.md)). `npm run build:browser` genera los módulos que consume `test-utils.html`. La advertencia de consola del CDN de Tailwind sobre producción se acepta en esa página de pruebas.
 
 ### Backend / API
 
@@ -52,9 +52,10 @@ El repositorio es un monorepo organizado por responsabilidad. La estructura pres
 ├── CONTEXT.md             # Traducción al inglés del contexto técnico y funcional
 ├── AGENTS.es.md           # Instrucciones de trabajo para el asistente, en español
 ├── AGENTS.md              # Traducción al inglés de las instrucciones para el asistente
+├── src/                   # Modelos, utilidades puras y pruebas Vitest; ver src/README.es.md
 ├── uis/
 │   ├── website/           # Web pública: index.html y application.html
-│   └── backoffice/        # Dashboard interno estático: index.html
+│   └── backoffice/        # Dashboard estático y test-utils.html
 ├── services/              # Espacio documentado para APIs y workers; sin backend implementado
 ├── agents/                # Guías, herramientas y plantilla para futuros agentes
 │   ├── _template/         # Esqueleto de agente y pruebas de ejemplo
@@ -80,8 +81,9 @@ El repositorio es un monorepo organizado por responsabilidad. La estructura pres
 
 - `uis/website/index.html`: landing corporativa con navegación y demostraciones en el navegador.
 - `uis/website/application.html`: formulario de contacto con validación del navegador y confirmación simulada.
-- `uis/backoffice/index.html`: dashboard estático con indicadores de muestra, comparativa de almacenes y secciones operativas.
-- `packages/shared/types/index.ts`: ejemplos genéricos `Id` y `BaseEntity`; no constituye todavía un modelo de dominio de TrackFlow.
+- `uis/backoffice/index.html`: dashboard estático con indicadores de muestra, comparativa de almacenes y secciones operativas. No usa los modelos de `src/`.
+- `uis/backoffice/test-utils.html`: página de pruebas manuales de las utilidades de `src/`, con los datos `bulk*` de `src/tests/fixtures/sampleData.ts`. Especificación: [`uis/backoffice/SPEC.es.md`](./uis/backoffice/SPEC.es.md).
+- `packages/shared/types/index.ts`: ejemplos genéricos `Id` y `BaseEntity`; el modelo de dominio implementado está en `src/types/models.ts`, no aquí.
 
 ### Ejecución local
 
@@ -99,7 +101,7 @@ cd uis/backoffice
 python3 -m http.server 8081
 ```
 
-Backoffice: <http://localhost:8081/>. Para detener cada servidor, usar `Ctrl+C` en su terminal.
+Backoffice: <http://localhost:8081/>. Página de pruebas: <http://localhost:8081/test-utils.html> (requiere `cd src && npm run build:browser` si cambian los fuentes). Para detener cada servidor, usar `Ctrl+C` en su terminal. Pruebas del paquete: `cd src && npm test`.
 
 ## 4. Convenciones de código y estilo (Coding Standards)
 
@@ -110,7 +112,7 @@ Backoffice: <http://localhost:8081/>. Para detener cada servidor, usar `Ctrl+C` 
 - Mantener el diseño adaptable y las interacciones accesibles en teclado; respetar las preferencias de movimiento reducido cuando se añadan animaciones.
 - La UI pública está redactada en español. Mantener su idioma y tono salvo petición explícita de localización; el contenido del backoffice también debe ser coherente con el producto.
 - En documentación, indicar con claridad qué es real, qué está simulado y qué es una propuesta.
-- El paquete compartido tiene tipos TypeScript de ejemplo, pero el frontend actual no está configurado para compilar TypeScript.
+- El paquete `packages/shared` tiene tipos TypeScript de ejemplo. El dominio compilable está en `src/`; las páginas HTML no se compilan, salvo los módulos generados para `test-utils.html`.
 
 ### Recomendaciones para cambios nuevos
 
@@ -122,7 +124,7 @@ Backoffice: <http://localhost:8081/>. Para detener cada servidor, usar `Ctrl+C` 
 
 ### Por definir
 
-No hay formatter, linter, sistema de pruebas, convención de componentes ni política de manejo de errores de API establecida para las aplicaciones. Al incorporar backend o framework, definir estas reglas en documentación específica y añadir validaciones automatizadas.
+Las aplicaciones HTML no tienen formatter, linter ni sistema de pruebas propio. `src/` usa Vitest y `tsc --noEmit`. No hay convención de componentes ni política de errores de API. Al incorporar backend o framework, definir esas reglas en documentación específica.
 
 ## 5. Reglas específicas de IA (AI & Prompt Guidelines)
 
@@ -148,7 +150,7 @@ Cuando se apruebe una función de IA:
 
 ### Entidades clave
 
-No hay tablas o entidades de negocio implementadas. Como **propuesta inicial de dominio**, futura y sujeta a validación, podrían definirse:
+No hay tablas ni persistencia. Los tipos de dominio implementados, sin base de datos, están en [`src/types/models.ts`](./src/types/models.ts) y se documentan en [`src/SPEC.es.md`](./src/SPEC.es.md). Como **propuesta futura**, aún no persistida, el briefing también contempla:
 
 - `Warehouse`: almacén de Los Ángeles o Zaragoza.
 - `SKU` e `InventoryItem`: producto y existencias por almacén.
@@ -157,7 +159,9 @@ No hay tablas o entidades de negocio implementadas. Como **propuesta inicial de 
 - `Return`: solicitud, inspección y resolución de una devolución.
 - `Client`: marca cliente de TrackFlow.
 
-Estas entidades son una propuesta derivada del briefing, no tablas existentes ni un esquema aprobado. Acordar identificadores, relaciones, estados, auditoría, privacidad y fuentes de verdad antes de persistir datos. Evitar cargar datos personales o reales de clientes en el repositorio.
+**Decisión aprobada e implementada en `src/` (DI-04):** los movimientos de transferencia se registran como `TransferOut` y `TransferIn`, enlazados por convención de `id` (ver [`src/SPEC.es.md`](./src/SPEC.es.md), DI-04). `test-utils.html` crea esos pares en memoria. La persistencia y el dashboard `index.html` no los usan.
+
+Los tipos de `src/` no son tablas ni un esquema aprobado de base de datos. El resto de entidades de esta lista sigue siendo propuesta. Acordar identificadores, relaciones, estados, auditoría, privacidad y fuentes de verdad antes de persistir datos. Evitar cargar datos personales o reales de clientes en el repositorio.
 
 ### Variables de entorno
 
@@ -172,5 +176,5 @@ Esta sección registra únicamente distinciones propias del estado y el dominio 
 - Distinguir siempre los hechos del contexto empresarial, las funciones presentes en el prototipo y las ideas de roadmap. El briefing no demuestra que un sistema esté construido.
 - El tracking, los formularios, el acceso/registro y los indicadores del backoffice son demostraciones; no describirlos como operaciones reales ni conectadas a servicios.
 - Los sistemas backend, APIs, bases de datos, integraciones de transportistas, IA y persistencia no están implementados en el prototipo descrito aquí. Sus tecnologías y contratos siguen pendientes de decisión.
-- Las entidades del apartado 6 son propuestas de dominio, no tablas, contratos ni modelos aprobados.
+- Los tipos de `src/types/models.ts` son el modelo de dominio del paquete educativo, no tablas ni contratos de API. El resto de entidades del apartado 6 sigue siendo propuesta.
 - No asumir el uso de datos personales o de clientes reales. Cualquier futura incorporación requiere definir primero su origen, autorización, privacidad y controles.

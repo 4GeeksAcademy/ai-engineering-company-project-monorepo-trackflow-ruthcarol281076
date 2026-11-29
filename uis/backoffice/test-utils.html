@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Página de pruebas manuales de las utilidades de TrackFlow.">
+  <title>TrackFlow Ops | Pruebas de utilidades</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#153B3A',
+            teal: '#2BA8A2',
+            tealDark: '#1E8C86',
+            mist: '#E8F6F5',
+            gold: '#FFD23F',
+            cream: '#FFF8E7',
+            coral: '#EF6C4A',
+            paper: '#F5F8F7'
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 12px 34px rgba(21, 59, 58, .08)',
+            lift: '0 18px 42px rgba(43, 168, 162, .16)'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+    h1, h2 { font-family: 'Space Grotesk', sans-serif; }
+    pre[data-state="error"] { color: #EF6C4A; }
+    pre[data-state="empty"] { color: #1E8C86; }
+  </style>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+  <main class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-[.16em] text-tealDark">Backoffice · Pruebas manuales</p>
+        <h1 class="mt-2 text-3xl font-bold">Utilidades de TrackFlow</h1>
+        <p class="mt-2 max-w-2xl text-sm text-ink/65">Ejecuta cada operación con datos de ejemplo. Los resultados se muestran debajo de cada panel.</p>
+      </div>
+      <p id="load-status" class="rounded-full border border-teal/20 bg-mist px-3 py-2 text-xs font-bold text-tealDark">Cargando módulos…</p>
+    </header>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <!-- Filtrar -->
+      <section class="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft" aria-labelledby="t-filter">
+        <h2 id="t-filter" class="text-xl font-bold">1. Filtrar productos</h2>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <select id="sel-warehouse" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Almacén">
+            <option>Los Angeles</option>
+            <option>Zaragoza</option>
+          </select>
+          <button id="btn-warehouse" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Por almacén</button>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <select id="sel-category" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Categoría">
+            <option>Fashion</option>
+            <option>Electronics</option>
+            <option>Cosmetics</option>
+            <option>Home</option>
+            <option>Other</option>
+          </select>
+          <button id="btn-category" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Por categoría</button>
+        </div>
+        <div class="mt-4">
+          <button id="btn-low" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Stock bajo</button>
+        </div>
+        <pre id="out-filter" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+      </section>
+
+      <!-- Buscar -->
+      <section class="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft" aria-labelledby="t-search">
+        <h2 id="t-search" class="text-xl font-bold">2. Buscar</h2>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <input id="in-sku" class="rounded-lg border border-ink/20 px-3 py-2" placeholder="SKU, ej. BULK-001" aria-label="SKU">
+          <button id="btn-sku" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Buscar SKU</button>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <input id="in-shipment" class="rounded-lg border border-ink/20 px-3 py-2" placeholder="ID de envío, ej. SH-2026-0001" aria-label="ID de envío">
+          <button id="btn-shipment" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Buscar envío</button>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <input id="in-weight" type="number" step="any" class="rounded-lg border border-ink/20 px-3 py-2" placeholder="Peso kg, ej. 0.55" aria-label="Peso en kg">
+          <button id="btn-weight" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Buscar peso</button>
+        </div>
+        <pre id="out-search" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+      </section>
+
+      <!-- Ordenar -->
+      <section class="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft" aria-labelledby="t-sort">
+        <h2 id="t-sort" class="text-xl font-bold">3. Ordenar</h2>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <select id="sel-sort-stock" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Orden de stock">
+            <option value="asc">Stock ascendente</option>
+            <option value="desc">Stock descendente</option>
+          </select>
+          <button id="btn-sort-stock" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Ordenar productos</button>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <select id="sel-sort-carrier" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Orden de fiabilidad">
+            <option value="desc">Fiabilidad descendente</option>
+            <option value="asc">Fiabilidad ascendente</option>
+          </select>
+          <button id="btn-sort-carrier" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Ordenar transportistas</button>
+        </div>
+        <pre id="out-sort" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+      </section>
+
+      <!-- Reportes -->
+      <section class="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft" aria-labelledby="t-report">
+        <h2 id="t-report" class="text-xl font-bold">4. Reportes</h2>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button id="btn-count" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Productos por categoría</button>
+          <button id="btn-value" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Valor del inventario</button>
+          <button id="btn-distance" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Distancia media</button>
+          <button id="btn-status" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Envíos por estado</button>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <input id="in-top" type="number" min="1" value="2" class="w-24 rounded-lg border border-ink/20 px-3 py-2" aria-label="Número de transportistas">
+          <button id="btn-top" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Transportistas más usados</button>
+        </div>
+        <pre id="out-report" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+      </section>
+
+      <!-- Validación -->
+      <section class="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft lg:col-span-2" aria-labelledby="t-validate">
+        <h2 id="t-validate" class="text-xl font-bold">5. Validar</h2>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <select id="sel-validate" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Registro a validar">
+            <option value="producto-valido">Producto válido</option>
+            <option value="producto-invalido">Producto inválido (SKU vacío, peso 0)</option>
+            <option value="envio-valido">Envío válido</option>
+            <option value="envio-invalido">Envío inválido (cantidad 0)</option>
+            <option value="transportista-valido">Transportista válido</option>
+            <option value="transportista-invalido">Transportista inválido (sin países, fiabilidad 120)</option>
+          </select>
+          <button id="btn-validate" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Validar</button>
+        </div>
+        <pre id="out-validate" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+      </section>
+
+      <!-- Transferencias -->
+      <section class="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft lg:col-span-2" aria-labelledby="t-transfer">
+        <h2 id="t-transfer" class="text-xl font-bold">6. Transferencias</h2>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <select id="sel-tr-origin" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Almacén origen">
+            <option value="Los Angeles">Origen: Los Angeles</option>
+            <option value="Zaragoza">Origen: Zaragoza</option>
+          </select>
+          <select id="sel-tr-destination" class="rounded-lg border border-ink/20 bg-white px-3 py-2" aria-label="Almacén destino">
+            <option value="Zaragoza">Destino: Zaragoza</option>
+            <option value="Los Angeles">Destino: Los Angeles</option>
+          </select>
+          <input id="in-tr-sku" class="rounded-lg border border-ink/20 px-3 py-2" placeholder="SKU (ej: BULK-001)" aria-label="SKU a transferir">
+          <input id="in-tr-quantity" type="number" min="1" step="1" class="w-28 rounded-lg border border-ink/20 px-3 py-2" placeholder="Cantidad" aria-label="Cantidad a transferir">
+          <button id="btn-tr-create" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Crear transferencia</button>
+          <button id="btn-tr-stock" class="rounded-xl bg-ink px-4 py-2 font-bold text-gold hover:bg-tealDark">Stock por almacén</button>
+        </div>
+        <pre id="out-transfer" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+        <pre id="out-transfer-stock" class="mt-4 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+        <h3 class="mt-6 text-sm font-bold uppercase tracking-[.12em] text-tealDark">Transferencias registradas</h3>
+        <pre id="out-transfer-list" class="mt-2 min-h-12 overflow-auto rounded-xl bg-paper p-4 text-xs"></pre>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { filterProductsByWarehouse, filterProductsByCategory, filterLowStockProducts, sortProductsByStock, sortCarriersByReliability } from './js/utils/collections.js';
+    import { findProductBySKU, findShipmentById, binarySearchProductByWeight } from './js/utils/search.js';
+    import { countProductsByCategory, calculateTotalInventoryValue, calculateAverageShipmentDistance, groupShipmentsByStatus, findTopCarriers, calculateWarehouseStock, createTransferMovements } from './js/utils/transformations.js';
+    import { validateProduct, validateShipment, validateCarrier } from './js/utils/validations.js';
+    import { bulkProducts as products, bulkShipments as shipments, bulkCarriers as carriers, bulkMovements } from './js/tests/fixtures/sampleData.js';
+
+    // Datos de ejemplo de demostración (no provienen de una API).
+
+    const $ = (id) => document.getElementById(id);
+    const brief = (list) => list.map((item) => ({ sku: item.sku, name: item.name }));
+
+    function show(name, value) {
+      const out = $(`out-${name}`);
+      if (typeof value === 'string') {
+        out.dataset.state = 'error';
+        out.textContent = value;
+      } else if (Array.isArray(value) && value.length === 0) {
+        out.dataset.state = 'empty';
+        out.textContent = 'Sin resultados para este criterio.';
+      } else {
+        out.dataset.state = 'ok';
+        out.textContent = JSON.stringify(value, null, 2);
+      }
+    }
+
+    // Filtrar
+    $('btn-warehouse').onclick = () => show('filter', brief(filterProductsByWarehouse(products, $('sel-warehouse').value)));
+    $('btn-category').onclick = () => show('filter', brief(filterProductsByCategory(products, $('sel-category').value)));
+    $('btn-low').onclick = () => show('filter', brief(filterLowStockProducts(products)));
+
+    // Buscar
+    $('btn-sku').onclick = () => {
+      const sku = $('in-sku').value.trim();
+      if (!sku) return show('search', 'Introduce un SKU.');
+      show('search', findProductBySKU(products, sku) ?? 'No se encontró ningún producto con ese SKU.');
+    };
+    $('btn-shipment').onclick = () => {
+      const id = $('in-shipment').value.trim();
+      if (!id) return show('search', 'Introduce un ID de envío.');
+      show('search', findShipmentById(shipments, id) ?? 'No se encontró ningún envío con ese ID.');
+    };
+    const sortedByWeight = [...products].sort((a, b) => a.weightKg - b.weightKg);
+    $('btn-weight').onclick = () => {
+      const raw = $('in-weight').value.trim();
+      const weight = Number(raw);
+      if (!raw || !Number.isFinite(weight)) return show('search', 'Introduce un peso numérico.');
+      const index = binarySearchProductByWeight(sortedByWeight, weight);
+      show('search', index === -1 ? 'Ningún producto tiene ese peso.' : { index, product: brief([sortedByWeight[index]])[0] });
+    };
+
+    // Ordenar
+    $('btn-sort-stock').onclick = () => {
+      const sorted = sortProductsByStock(products, $('sel-sort-stock').value);
+      show('sort', sorted.map((p) => ({ sku: p.sku, stockQuantity: p.stockQuantity })));
+    };
+    $('btn-sort-carrier').onclick = () => {
+      const sorted = sortCarriersByReliability(carriers, $('sel-sort-carrier').value);
+      show('sort', sorted.map((c) => ({ name: c.name, onTimeRate: c.onTimeRate })));
+    };
+
+    // Reportes
+    $('btn-count').onclick = () => show('report', countProductsByCategory(products));
+    $('btn-value').onclick = () => show('report', { totalUSD: calculateTotalInventoryValue(products) });
+    $('btn-distance').onclick = () => show('report', { averageKm: calculateAverageShipmentDistance(shipments) });
+    $('btn-status').onclick = () => {
+      const groups = groupShipmentsByStatus(shipments);
+      show('report', Object.fromEntries(Object.entries(groups).map(([status, list]) => [status, list.map((s) => s.id)])));
+    };
+    $('btn-top').onclick = () => {
+      const topN = Number($('in-top').value);
+      if (!Number.isInteger(topN) || topN < 1) return show('report', 'Indica un número entero mayor que 0.');
+      show('report', findTopCarriers(shipments, topN));
+    };
+
+    // Validar
+    const validators = {
+      'producto-valido': () => validateProduct(products[0]),
+      'producto-invalido': () => validateProduct({ ...products[0], sku: '', weightKg: 0 }),
+      'envio-valido': () => validateShipment(shipments[0]),
+      'envio-invalido': () => validateShipment({ ...shipments[0], quantity: 0 }),
+      'transportista-valido': () => validateCarrier(carriers[0]),
+      'transportista-invalido': () => validateCarrier({ ...carriers[0], operatesIn: [], onTimeRate: 120 })
+    };
+    $('btn-validate').onclick = () => show('validate', validators[$('sel-validate').value]());
+
+    // Transferencias (libro de movimientos en memoria; se reinicia al recargar)
+    let ledger = [...bulkMovements];
+
+    const transferPairs = () => ledger
+      .filter((m) => m.type === 'TransferOut')
+      .map((out) => {
+        const inLeg = ledger.find((m) => m.id === out.id.replace(/-OUT$/, '-IN'));
+        return { transfer: out.id.replace(/-OUT$/, ''), sku: out.sku, quantity: out.quantity, origin: out.warehouse, destination: inLeg ? inLeg.warehouse : 'sin pata IN' };
+      });
+
+    const nextTransferNumber = () => {
+      const numbers = ledger.map((m) => m.id.match(/^TRF-(\d+)-(OUT|IN)$/)).filter(Boolean).map((m) => Number(m[1]));
+      return numbers.length ? Math.max(...numbers) + 1 : 1;
+    };
+
+    const renderTransfers = () => show('transfer-list', transferPairs());
+
+    $('btn-tr-create').onclick = () => {
+      const sku = $('in-tr-sku').value.trim();
+      const quantity = Number($('in-tr-quantity').value);
+      if (!sku) return show('transfer', 'Introduce un SKU.');
+      if (!Number.isInteger(quantity) || quantity < 1) return show('transfer', 'Indica una cantidad entera mayor que 0.');
+      try {
+        const legs = createTransferMovements({
+          transferNumber: nextTransferNumber(),
+          sku,
+          quantity,
+          origin: $('sel-tr-origin').value,
+          destination: $('sel-tr-destination').value,
+          timestamp: new Date(),
+          reason: 'Transferencia manual'
+        }, ledger);
+        ledger = [...ledger, ...legs];
+        show('transfer', legs);
+        renderTransfers();
+      } catch (error) {
+        show('transfer', error.message);
+      }
+    };
+
+    $('btn-tr-stock').onclick = () => {
+      const sku = $('in-tr-sku').value.trim();
+      if (!sku) return show('transfer-stock', 'Introduce un SKU.');
+      show('transfer-stock', calculateWarehouseStock(ledger, sku));
+    };
+
+    renderTransfers();
+
+    $('load-status').textContent = 'Módulos cargados';
+  </script>
+</body>
+</html>

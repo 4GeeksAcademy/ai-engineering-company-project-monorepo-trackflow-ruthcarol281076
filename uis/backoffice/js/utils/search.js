@@ -1,0 +1,32 @@
+/** Find a product by SKU, ignoring letter case. */
+export function findProductBySKU(products, sku) {
+    const normalizedSku = sku.toLowerCase();
+    return (products.find((product) => product.sku.toLowerCase() === normalizedSku) ??
+        null);
+}
+/** Find a shipment by its exact ID. */
+export function findShipmentById(shipments, id) {
+    return shipments.find((shipment) => shipment.id === id) ?? null;
+}
+/**
+ * Search for a product weight in a list sorted by ascending weight.
+ * Returns the matching index, or -1 when no product has the target weight.
+ */
+export function binarySearchProductByWeight(sortedProducts, targetWeight) {
+    let low = 0;
+    let high = sortedProducts.length - 1;
+    while (low <= high) {
+        const middle = Math.floor((low + high) / 2);
+        const weight = sortedProducts[middle].weightKg;
+        if (weight === targetWeight) {
+            return middle;
+        }
+        if (weight < targetWeight) {
+            low = middle + 1;
+        }
+        else {
+            high = middle - 1;
+        }
+    }
+    return -1;
+}
