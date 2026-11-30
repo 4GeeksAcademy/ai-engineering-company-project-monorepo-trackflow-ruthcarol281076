@@ -28,7 +28,7 @@ El briefing describe necesidades empresariales y posibles retos, pero no signifi
 - Tailwind CSS se carga desde `https://cdn.tailwindcss.com`; las interfaces requieren conexión a internet para recibir esos estilos.
 - El backoffice carga `DM Sans` y `Space Grotesk` desde Google Fonts. Hay imágenes remotas en la web.
 - Las páginas se pueden servir con Python 3, sin instalar dependencias del proyecto.
-- Las páginas HTML no usan React, Vue, Next.js ni Vite. TypeScript y Vitest están configurados solo en `src/` (ver [`src/README.es.md`](./src/README.es.md)). `npm run build:browser` genera los módulos que consume `test-utils.html`. La advertencia de consola del CDN de Tailwind sobre producción se acepta en esa página de pruebas.
+- Las páginas HTML de `website/` y `backoffice/` no usan React, Vue, Next.js ni Vite. La excepción aprobada es `uis/talent-pipeline-tracker/`, una aplicación Next.js (App Router) + React + TypeScript + Tailwind CSS (ver [`uis/talent-pipeline-tracker/SPEC.es.md`](./uis/talent-pipeline-tracker/SPEC.es.md)). TypeScript y Vitest están configurados solo en `src/` (ver [`src/README.es.md`](./src/README.es.md)). `npm run build:browser` genera los módulos que consume `test-utils.html`. La advertencia de consola del CDN de Tailwind sobre producción se acepta en esa página de pruebas.
 
 ### Backend / API
 
@@ -108,7 +108,7 @@ Backoffice: <http://localhost:8081/>. Página de pruebas: <http://localhost:8081
 ### Convenciones observadas
 
 - Mantener las interfaces estáticas en las carpetas correspondientes de `uis/`; no mezclar la web pública con el backoffice.
-- Las páginas existentes usan HTML semántico, CSS y JavaScript nativo integrados en sus archivos. No introducir framework ni compilación suponiendo que ya forman parte del stack.
+- Las páginas existentes de `website/` y `backoffice/` usan HTML semántico, CSS y JavaScript nativo integrados en sus archivos. No introducir framework ni compilación suponiendo que ya forman parte del stack. `uis/talent-pipeline-tracker/` es la excepción aprobada con Next.js y React; sus convenciones están en su SPEC.
 - Mantener el diseño adaptable y las interacciones accesibles en teclado; respetar las preferencias de movimiento reducido cuando se añadan animaciones.
 - La UI pública está redactada en español. Mantener su idioma y tono salvo petición explícita de localización; el contenido del backoffice también debe ser coherente con el producto.
 - En documentación, indicar con claridad qué es real, qué está simulado y qué es una propuesta.

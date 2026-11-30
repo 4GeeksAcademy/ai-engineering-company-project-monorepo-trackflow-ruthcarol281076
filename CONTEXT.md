@@ -28,7 +28,7 @@ The briefing describes business needs and possible challenges, but that does not
 - Tailwind CSS is loaded from `https://cdn.tailwindcss.com`; the interfaces require an internet connection to receive these styles.
 - The backoffice loads `DM Sans` and `Space Grotesk` from Google Fonts. The website also uses remote images.
 - The pages can be served with Python 3 without installing project dependencies.
-- The HTML pages do not use React, Vue, Next.js, or Vite. TypeScript and Vitest are configured only in `src/` (see [`src/README.md`](./src/README.md)). `npm run build:browser` generates the modules consumed by `test-utils.html`. The Tailwind CDN production console warning is accepted on that test page.
+- The HTML pages in `website/` and `backoffice/` do not use React, Vue, Next.js, or Vite. The approved exception is `uis/talent-pipeline-tracker/`, a Next.js (App Router) + React + TypeScript + Tailwind CSS application (see [`uis/talent-pipeline-tracker/SPEC.md`](./uis/talent-pipeline-tracker/SPEC.md)). TypeScript and Vitest are configured only in `src/` (see [`src/README.md`](./src/README.md)). `npm run build:browser` generates the modules consumed by `test-utils.html`. The Tailwind CDN production console warning is accepted on that test page.
 
 ### Backend / API
 
@@ -108,7 +108,7 @@ Backoffice: <http://localhost:8081/>. Test page: <http://localhost:8081/test-uti
 ### Observed conventions
 
 - Keep the static interfaces in their corresponding `uis/` folders; do not mix the public website and the backoffice.
-- Existing pages use semantic HTML, CSS, and native JavaScript embedded in their files. Do not assume a framework or build process is part of the stack.
+- Existing pages in `website/` and `backoffice/` use semantic HTML, CSS, and native JavaScript embedded in their files. Do not assume a framework or build process is part of the stack. `uis/talent-pipeline-tracker/` is the approved exception using Next.js and React; its conventions are in its SPEC.
 - Keep the design responsive and interactions keyboard-accessible; respect reduced-motion preferences when adding animations.
 - The public UI is written in Spanish. Preserve its language and tone unless localization is explicitly requested; backoffice content should also remain consistent with the product.
 - In documentation, clearly state what is real, simulated, and proposed.
