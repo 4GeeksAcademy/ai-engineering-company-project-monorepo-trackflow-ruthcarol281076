@@ -6,11 +6,11 @@
 
 ### Purpose
 
-TrackFlow is a fictional cross-border logistics and warehouse management company, with operations described between Los Angeles (United States) and Zaragoza (Spain). This repository currently contains two frontend demonstrations: a public corporate website presenting the services and simulating some interactions, and an initial backoffice with sample operational information.
+TrackFlow is a fictional cross-border logistics and warehouse management company, with operations described between Los Angeles (United States) and Zaragoza (Spain). This repository contains two frontend demonstrations (a public corporate website and an initial backoffice) and a TypeScript package in [`src/`](./src/README.md) with domain models and pure functions.
 
 ### Current status
 
-The project is in a **static/educational frontend prototype** phase, not production. Both interfaces are served as HTML files and have no connected backend services, APIs, database, authentication, or persistence. Tracking, sign-in/registration, and contact interactions are local demonstrations; the backoffice indicators are sample data.
+The project is in an **educational prototype** phase, not production. Both interfaces are served as HTML files and have no connected backend services, APIs, database, authentication, or persistence. Tracking, sign-in/registration, and contact interactions are local demonstrations; the indicators in `uis/backoffice/index.html` are sample data. `src/` does have models, utilities, and Vitest tests; [`uis/backoffice/test-utils.html`](./uis/backoffice/README.md) runs them in the browser with test data and does not persist them.
 
 The briefing describes business needs and possible challenges, but that does not mean those solutions have been implemented. The services, data, and agents directories are mostly documentation skeletons or templates.
 
@@ -28,7 +28,7 @@ The briefing describes business needs and possible challenges, but that does not
 - Tailwind CSS is loaded from `https://cdn.tailwindcss.com`; the interfaces require an internet connection to receive these styles.
 - The backoffice loads `DM Sans` and `Space Grotesk` from Google Fonts. The website also uses remote images.
 - The pages can be served with Python 3 without installing project dependencies.
-- No React, Vue, Next.js, TypeScript, Vite, or other framework or build process is configured for the current interfaces.
+- The HTML pages in `website/` and `backoffice/` do not use React, Vue, Next.js, or Vite. The approved exception is `uis/talent-pipeline-tracker/`, a Next.js (App Router) + React + TypeScript + Tailwind CSS application (see [`uis/talent-pipeline-tracker/SPEC.md`](./uis/talent-pipeline-tracker/SPEC.md)). TypeScript and Vitest are configured only in `src/` (see [`src/README.md`](./src/README.md)). `npm run build:browser` generates the modules consumed by `test-utils.html`. The Tailwind CDN production console warning is accepted on that test page.
 
 ### Backend / API
 
@@ -52,9 +52,10 @@ The repository is a monorepo organized by responsibility. Its current structure 
 ├── CONTEXT.md             # English translation of the functional and technical context
 ├── AGENTS.es.md           # Assistant workflow instructions in Spanish
 ├── AGENTS.md              # English translation of assistant workflow instructions
+├── src/                   # Models, pure utilities, and Vitest tests; see src/README.md
 ├── uis/
 │   ├── website/           # Public website: index.html and application.html
-│   └── backoffice/        # Static internal dashboard: index.html
+│   └── backoffice/        # Static dashboard and test-utils.html
 ├── services/              # Documented space for APIs and workers; no backend implemented
 ├── agents/                # Guides, tools, and template for future agents
 │   ├── _template/         # Agent skeleton and example tests
@@ -80,8 +81,9 @@ The repository is a monorepo organized by responsibility. Its current structure 
 
 - `uis/website/index.html`: corporate landing page with navigation and browser-based demonstrations.
 - `uis/website/application.html`: contact form with browser validation and simulated confirmation.
-- `uis/backoffice/index.html`: static dashboard with sample indicators, warehouse comparison, and operational sections.
-- `packages/shared/types/index.ts`: generic `Id` and `BaseEntity` examples; these do not yet constitute a TrackFlow domain model.
+- `uis/backoffice/index.html`: static dashboard with sample indicators, warehouse comparison, and operational sections. It does not use the `src/` models.
+- `uis/backoffice/test-utils.html`: manual test page for the `src/` utilities, using the `bulk*` data from `src/tests/fixtures/sampleData.ts`. Specification: [`uis/backoffice/SPEC.md`](./uis/backoffice/SPEC.md).
+- `packages/shared/types/index.ts`: generic `Id` and `BaseEntity` examples; the implemented domain model is in `src/types/models.ts`, not here.
 
 ### Run locally
 
@@ -99,18 +101,18 @@ cd uis/backoffice
 python3 -m http.server 8081
 ```
 
-Backoffice: <http://localhost:8081/>. To stop a server, press `Ctrl+C` in its terminal.
+Backoffice: <http://localhost:8081/>. Test page: <http://localhost:8081/test-utils.html> (run `cd src && npm run build:browser` if the sources change). To stop a server, press `Ctrl+C` in its terminal. Package tests: `cd src && npm test`.
 
 ## 4. Coding Standards
 
 ### Observed conventions
 
 - Keep the static interfaces in their corresponding `uis/` folders; do not mix the public website and the backoffice.
-- Existing pages use semantic HTML, CSS, and native JavaScript embedded in their files. Do not assume a framework or build process is part of the stack.
+- Existing pages in `website/` and `backoffice/` use semantic HTML, CSS, and native JavaScript embedded in their files. Do not assume a framework or build process is part of the stack. `uis/talent-pipeline-tracker/` is the approved exception using Next.js and React; its conventions are in its SPEC.
 - Keep the design responsive and interactions keyboard-accessible; respect reduced-motion preferences when adding animations.
 - The public UI is written in Spanish. Preserve its language and tone unless localization is explicitly requested; backoffice content should also remain consistent with the product.
 - In documentation, clearly state what is real, simulated, and proposed.
-- The shared package contains example TypeScript types, but the current frontend is not configured to compile TypeScript.
+- The `packages/shared` package contains example TypeScript types. The compilable domain lives in `src/`; the HTML pages are not compiled, except for the modules generated for `test-utils.html`.
 
 ### Recommendations for new changes
 
@@ -122,7 +124,7 @@ Backoffice: <http://localhost:8081/>. To stop a server, press `Ctrl+C` in its te
 
 ### To be defined
 
-No formatter, linter, test system, component convention, or API error-handling policy is established for the applications. If a backend or framework is introduced, define these rules in component-specific documentation and add automated checks.
+The HTML applications have no formatter, linter, or test system of their own. `src/` uses Vitest and `tsc --noEmit`. There is no component convention or API error policy. If a backend or framework is introduced, define those rules in component-specific documentation.
 
 ## 5. AI & Prompt Guidelines
 
@@ -148,7 +150,7 @@ When an AI feature is approved:
 
 ### Key entities
 
-There are no implemented business tables or entities. As a future, subject-to-validation **initial domain proposal**, the following could be defined:
+There are no tables or persistence. The implemented domain types, without a database, live in [`src/types/models.ts`](./src/types/models.ts) and are documented in [`src/SPEC.md`](./src/SPEC.md). As a **future proposal**, not yet persisted, the briefing also contemplates:
 
 - `Warehouse`: Los Angeles or Zaragoza warehouse.
 - `SKU` and `InventoryItem`: product and stock per warehouse.
@@ -157,7 +159,9 @@ There are no implemented business tables or entities. As a future, subject-to-va
 - `Return`: return request, inspection, and resolution.
 - `Client`: TrackFlow brand client.
 
-These entities are a proposal derived from the briefing, not existing tables or an approved schema. Agree on identifiers, relationships, states, auditing, privacy, and sources of truth before persisting data. Avoid adding real customer or personal data to the repository.
+**Approved and implemented in `src/` (DI-04):** transfer movements are recorded as `TransferOut` and `TransferIn`, linked by an `id` convention (see [`src/SPEC.md`](./src/SPEC.md), DI-04). `test-utils.html` creates those pairs in memory. Persistence and the `index.html` dashboard do not use them.
+
+The `src/` types are not tables or an approved database schema. The other entities in this list remain a proposal. Agree on identifiers, relationships, states, auditing, privacy, and sources of truth before persisting data. Avoid adding real customer or personal data to the repository.
 
 ### Environment variables
 
@@ -172,5 +176,5 @@ This section records only distinctions specific to TrackFlow's status and domain
 - Always distinguish business-context facts, features present in the prototype, and roadmap ideas. The briefing does not prove a system has been built.
 - Tracking, forms, sign-in/registration, and backoffice indicators are demonstrations; do not describe them as real operations or as connected to services.
 - Backend systems, APIs, databases, carrier integrations, AI, and persistence are not implemented in the prototype described here. Their technologies and contracts remain undecided.
-- The entities in section 6 are domain proposals, not approved tables, contracts, or models.
+- The types in `src/types/models.ts` are the educational package's domain model, not tables or API contracts. The other entities in section 6 remain a proposal.
 - Do not assume real personal or customer data may be used. Any future inclusion requires first defining its source, authorization, privacy, and controls.

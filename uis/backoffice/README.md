@@ -16,11 +16,23 @@ Initial internal application for monitoring TrackFlow operations. This first ver
 From this folder:
 
 ```bash
+cd uis/backoffice
 python3 -m http.server 8081
 ```
 
 Open `http://localhost:8081` in your browser. Port `8080` is reserved for the corporate website.
+## Manual test page
 
+`test-utils.html` lets you run the utilities in [`src/`](../../src/README.md) manually (filter, search, sort, reports, validation, and inventory transfers) with the `bulk*` data from `src/tests/fixtures/sampleData.ts`. Transfers are kept in memory and are lost on page reload. It requires internet access for Tailwind CSS via CDN. The CDN production console warning is accepted. Specification: [`SPEC.md`](./SPEC.md). Plan: [`PLAN.md`](./PLAN.md).
+
+The `js/` modules are generated output. After changing `src/`, regenerate them with:
+
+```bash
+cd src
+npm run build:browser
+```
+
+Then open `http://localhost:8081/test-utils.html`.
 ## Next steps
 
 - Connect an API under `services/` for inventory and shipments.

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "../uis/backoffice/js"
+  },
+  "include": ["types/**/*.ts", "utils/**/*.ts", "tests/fixtures/sampleData.ts"]
+}

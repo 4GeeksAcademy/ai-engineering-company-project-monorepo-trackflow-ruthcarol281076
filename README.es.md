@@ -2,9 +2,9 @@
 
 ## 1. Cabecera e identificación
 
-Proyecto frontend de **TrackFlow**, empresa de logística y gestión de almacenes fundada en 2009 que opera entre Los Ángeles (Estados Unidos) y Zaragoza (España). Incluye un sitio corporativo público y un frontend inicial de backoffice para visualizar información operativa demostrativa.
+Proyecto de **TrackFlow**, empresa de logística y gestión de almacenes fundada en 2009 que opera entre Los Ángeles (Estados Unidos) y Zaragoza (España). Incluye un sitio corporativo público, un frontend inicial de backoffice, una aplicación interna de seguimiento de candidaturas ([`uis/talent-pipeline-tracker/`](./uis/talent-pipeline-tracker/README.es.md)) y un paquete TypeScript en [`src/`](./src/README.es.md) con modelos y funciones de dominio.
 
-> Proyecto de **AI Engineering · 4Geeks Academy**. Ambas interfaces son estáticas y demostrativas: no se conectan a APIs ni incluyen autenticación o persistencia.
+> Proyecto de **AI Engineering · 4Geeks Academy**. Las interfaces del sitio y del backoffice son estáticas y demostrativas: no se conectan a APIs ni incluyen autenticación o persistencia. El Talent Pipeline Tracker consume la API REST del tracker de 4Geeks; no incluye autenticación.
 
 [Guía general del proyecto](./instructions-project.es.md) · [Briefing de TrackFlow](./BRIEFING.es.md)
 
@@ -31,8 +31,11 @@ Proyecto frontend de **TrackFlow**, empresa de logística y gestión de almacene
 - Frontend inicial de backoffice corporativo, responsive y separado de la web pública, con navegación para resumen operativo, almacenes, envíos e incidencias.
 - Dashboard del backoffice con indicadores de ejemplo, tabla comparativa de los almacenes de Los Ángeles y Zaragoza, señales operativas y estados vacíos para módulos aún no conectados.
 - El backoffice identifica explícitamente sus datos como demostrativos; sus indicadores no proceden de sistemas operativos reales.
+- Página de pruebas manuales en `uis/backoffice/test-utils.html`, que ejecuta las utilidades de `src/` con los datos de ejemplo `bulk*` (30 productos, 4 transportistas, 50 envíos y sus movimientos). No persiste cambios.
+- Paquete `src/` con modelos, funciones puras y pruebas Vitest. No es un backend.
+- Talent Pipeline Tracker: aplicación interna de People & Talent (Next.js) para ver, filtrar y buscar candidaturas, consultar su detalle, cambiar estado y etapa, gestionar notas y registrar o editar candidaturas, contra la API del tracker de 4Geeks.
 - Contenido de marca basado en el briefing: logística transfronteriza, almacenes en Los Ángeles y Zaragoza, gestión de transportistas y devoluciones.
-- Ninguna de las interfaces requiere instalar paquetes para servirse localmente.
+- Las interfaces HTML no requieren instalar paquetes para servirse localmente. El Talent Pipeline Tracker sí (ver sección 5).
 
 ## 4. Tecnologías utilizadas
 
@@ -43,7 +46,10 @@ Proyecto frontend de **TrackFlow**, empresa de logística y gestión de almacene
 - **Google Fonts** (`DM Sans` y `Space Grotesk`) en el backoffice, cargadas desde Google Fonts.
 - **Python 3** como servidor HTTP local opcional para desarrollo y previsualización.
 
-No hay actualmente un backend, una base de datos, un gestor de paquetes ni un proceso de compilación configurados para estas interfaces.
+- **TypeScript**, **Vitest** y **npm** solo en `src/`. Las interfaces HTML no los necesitan para servirse. `npm run build:browser` genera los módulos de `test-utils.html`.
+- **Next.js 16** (App Router), **React 19**, **TypeScript** y **Tailwind CSS 4** en `uis/talent-pipeline-tracker/`, con **npm**. Sin librerías externas de gestión de estado.
+
+No hay backend ni base de datos propios. El Talent Pipeline Tracker consume la API externa del tracker de 4Geeks. Las interfaces HTML no tienen gestor de paquetes propio.
 
 ## 5. Requisitos previos e instalación
 
@@ -51,6 +57,7 @@ No hay actualmente un backend, una base de datos, un gestor de paquetes ni un pr
 
 - Navegador web moderno.
 - Python 3 para ejecutar el servidor local recomendado.
+- Node.js 20.9 o superior (recomendado 22 LTS) y npm para el Talent Pipeline Tracker.
 - Conexión a internet para cargar Tailwind CSS desde su CDN y las imágenes remotas incluidas en la página.
 
 ### Obtener el proyecto
@@ -84,9 +91,20 @@ cd uis/backoffice
 python3 -m http.server 8081
 ```
 
-Abre <http://localhost:8081/>. Para detener cualquiera de los servidores, vuelve a su terminal y pulsa `Ctrl+C`.
+Abre <http://localhost:8081/> y, para las utilidades, <http://localhost:8081/test-utils.html>. Para detener cualquiera de los servidores, vuelve a su terminal y pulsa `Ctrl+C`.
 
-Consulta las guías específicas de la [web corporativa](./uis/website/README.es.md) y el [backoffice](./uis/backoffice/README.es.md) para más detalles.
+**Talent Pipeline Tracker** — puerto `3000`, en otra terminal. Antes de arrancarlo, crea `uis/talent-pipeline-tracker/.env.local` (no se versiona) con la URL de la API:
+
+```bash
+cd uis/talent-pipeline-tracker
+echo "NEXT_PUBLIC_API_URL=https://playground.4geeks.com/tracker/api/v1" > .env.local
+npm install
+npm run dev
+```
+
+Abre <http://localhost:3000/>. Si falta `NEXT_PUBLIC_API_URL`, la aplicación muestra un error explícito al cargar la configuración.
+
+Consulta las guías de la [web corporativa](./uis/website/README.es.md), el [backoffice](./uis/backoffice/README.es.md), el [Talent Pipeline Tracker](./uis/talent-pipeline-tracker/README.es.md) y el [paquete `src/`](./src/README.es.md).
 
 ## 6. Guía de uso
 
@@ -97,6 +115,8 @@ Consulta las guías específicas de la [web corporativa](./uis/website/README.es
 - Los botones del portal abren un modal de acceso o registro. El envío solo muestra una confirmación simulada y no guarda credenciales ni crea usuarios.
 - El formulario de contacto valida campos en el navegador y muestra una confirmación visual; no transmite ni almacena la solicitud.
 - En el backoffice, navega entre el resumen operativo, los almacenes, los envíos y las incidencias. Los indicadores y estados mostrados son ejemplos; los módulos de envíos y actividad no presentan eventos reales porque aún no existe una API conectada.
+- `test-utils.html` prueba filtros, búsquedas, ordenamientos, reportes, validación y transferencias sobre los datos `bulk*`. Las transferencias se pierden al recargar.
+- El Talent Pipeline Tracker (`http://localhost:3000/`) muestra el listado de candidaturas con filtros, búsqueda y paginación. Desde el detalle se cambian estado y etapa, se gestionan notas y se registran o editan candidaturas en modales. Los datos vienen de la API configurada en `.env.local`.
 
 ## 7. Estructura del proyecto
 
@@ -108,12 +128,15 @@ Consulta las guías específicas de la [web corporativa](./uis/website/README.es
 ├── BRIEFING.es.md                # Contexto de TrackFlow en español
 ├── instructions-project.md       # Guía general del proyecto en inglés
 ├── instructions-project.es.md    # Guía general del proyecto en español
+├── src/                          # Modelos, utilidades y pruebas; ver src/README.es.md
 ├── uis/
 │   ├── README.md                 # Orientación sobre interfaces
 │   ├── backoffice/
 │   │   ├── index.html            # Dashboard estático de operaciones
+│   │   ├── test-utils.html       # Pruebas manuales de src/ con datos bulk*
 │   │   ├── README.md             # Documentación del backoffice en inglés
 │   │   └── README.es.md          # Documentación del backoffice en español
+│   ├── talent-pipeline-tracker/  # Aplicación Next.js de candidaturas; ver su README.es.md
 │   └── website/
 │       ├── index.html            # Landing corporativa y demostraciones interactivas
 │       └── application.html      # Formulario de contacto
@@ -147,7 +170,7 @@ Las siguientes capacidades corresponden a necesidades descritas en el briefing d
 ## 9. Cómo contribuir
 
 1. Revisa el [briefing de TrackFlow](./BRIEFING.es.md) y las instrucciones generales en [`instructions-project.es.md`](./instructions-project.es.md).
-2. Trabaja dentro de la carpeta responsable de la funcionalidad. Para cambios en la web, usa `uis/website/`.
+2. Trabaja dentro de la carpeta responsable de la funcionalidad. Para la web, usa `uis/website/`; para el backoffice, `uis/backoffice/`; para el seguimiento de candidaturas, `uis/talent-pipeline-tracker/`; para modelos y utilidades, `src/`.
 3. Mantén los datos de negocio coherentes con el briefing y señala claramente las simulaciones; no presentes métricas o integraciones ficticias como datos reales.
 4. Comprueba las páginas en un navegador y prueba los enlaces, formularios y diseños en pantallas pequeñas y grandes.
 5. Documenta las nuevas funcionalidades, requisitos de ejecución e integraciones en el README correspondiente.
