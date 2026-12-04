@@ -33,5 +33,7 @@ También puedes usar `npx serve .` dentro de cualquiera de las dos carpetas. Con
 - [`website/README.es.md`](./website/README.es.md)
 - [`backoffice/README.es.md`](./backoffice/README.es.md)
 
+El backoffice incluye, además del dashboard, `test-utils.html` (pruebas manuales de [`../src/`](../src/README.es.md) con datos `bulk*`). Se abre en `http://localhost:8081/test-utils.html`.
+
 
 > _These instructions are also available in [English](./README.md)._

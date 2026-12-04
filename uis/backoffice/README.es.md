@@ -16,10 +16,24 @@ Aplicación interna inicial para visualizar la operación de TrackFlow. Esta pri
 Desde esta carpeta:
 
 ```bash
+cd uis/backoffice
 python3 -m http.server 8081
 ```
 
 Después abre `http://localhost:8081` en el navegador. El puerto `8080` queda reservado para la web corporativa.
+
+## Página de pruebas manuales
+
+`test-utils.html` permite ejecutar manualmente las utilidades de [`src/`](../../src/README.es.md) (filtrar, buscar, ordenar, reportes, validación y transferencias de inventario) con los datos `bulk*` de `src/tests/fixtures/sampleData.ts`. Las transferencias se registran en memoria y se pierden al recargar la página. Requiere conexión a internet para Tailwind CSS por CDN. La advertencia de consola del CDN sobre producción se acepta. Especificación: [`SPEC.es.md`](./SPEC.es.md). Plan: [`PLAN.es.md`](./PLAN.es.md).
+
+Los módulos de `js/` son salida generada. Tras cambiar `src/`, regenéralos con:
+
+```bash
+cd src
+npm run build:browser
+```
+
+Después abre `http://localhost:8081/test-utils.html`.
 
 ## Próximos pasos
 

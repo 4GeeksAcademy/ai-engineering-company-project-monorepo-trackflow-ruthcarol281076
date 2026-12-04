@@ -33,5 +33,7 @@ You can also use `npx serve .` inside either application folder. See each applic
 - [`website/README.md`](./website/README.md)
 - [`backoffice/README.md`](./backoffice/README.md)
 
+Besides the dashboard, the backoffice includes `test-utils.html` (manual tests of [`../src/`](../src/README.md) with `bulk*` data). Open it at `http://localhost:8081/test-utils.html`.
+
 
 > _Estas instrucciones también están disponibles en [español](./README.es.md)._
